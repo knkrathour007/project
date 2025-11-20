@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LMS — Smart Library System</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+  <div class="loader-wrapper">
+    <div class="loader"></div>
+    <p>Loading dashboard...</p>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <i data-lucide="library"></i> LMS
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+      <button class="nav-btn" data-page="books"><i data-lucide="book"></i> Books</button>
+      <button class="nav-btn" data-page="members"><i data-lucide="users"></i> Members</button>
+      <button class="nav-btn" data-page="loans"><i data-lucide="clipboard-list"></i> Loans</button>
+    </nav>
+
+    <footer class="sidebar-footer">Made by kanak <br> 2025</footer>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+
+      <div class="topbar-actions">
+        <input id="search" placeholder="Search..." />
+
+        <button id="add-book" class=""><i data-lucide="plus"></i> Add Book</button>
+        <button id="add-member" class="hidden"><i data-lucide="user-plus"></i> Add Member</button>
+        <button id="add-loan" class="hidden"><i data-lucide="file-plus"></i> Issue Loan</button>
+
+        <button id="toggle-view" title="Toggle View"><i data-lucide="layout"></i></button>
+        <button id="dark-mode-btn"><i data-lucide="moon"></i></button>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+     <section id="content">
+
+  <div class="book-item">
+    <div class="book-title">Verity</div>
+    <div class="book-author">Colleen Hoover</div>
+
+    <div class="book-actions">
+      <button class="save">Edit</button>
+      <button class="cancel">Delete</button>
+      <button class="save">Issue</button>
+    </div>
+  </div>
+
+</section>
+
+
+    <!-- CHARTS AREA -->
+    <div id="charts-area" class="charts">
+      <div class="chart-card">
+        <h4>Books Added (Monthly)</h4>
+        <canvas id="booksChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h4>Loan Status</h4>
+        <canvas id="loansChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h4>Members Joined (Monthly)</h4>
+        <canvas id="membersChart"></canvas>
+      </div>
+    </div>
+
+  </main>
+</div>
+<!-- === FLOATING ACTION BUTTONS (FAB) === -->
+<div class="fab-container">
+  <button id="fab-main" class="fab">
+    <i data-lucide="plus"></i>
+  </button>
+
+  <div id="fab-actions" class="fab-actions hidden">
+    <button id="fab-add-book" class="fab-mini" title="Add Book"><i data-lucide="book-plus"></i></button>
+    <button id="fab-add-member" class="fab-mini" title="Add Member"><i data-lucide="user-plus"></i></button>
+    <button id="fab-issue" class="fab-mini" title="Issue Loan"><i data-lucide="file-plus"></i></button>
+  </div>
+</div>
+
+
+<!-- === BOOK MODAL === -->
+<div id="modal-bg" class="modal-bg hidden">
+  <div class="modal">
+    <h2><i data-lucide="book-open"></i> Add / Edit Book</h2>
+
+    <input id="book-title" placeholder="Book Title" />
+    <input id="book-author" placeholder="Author" />
+    <input id="book-isbn" placeholder="ISBN" />
+
+    <label class="file-label">Cover (optional)</label>
+    <input id="book-cover" type="file" accept="image/*" />
+
+    <img id="book-cover-preview"
+         style="display:none;width:90px;height:90px;margin-top:8px;border-radius:8px;object-fit:cover;" />
+
+    <div class="modal-actions">
+      <button id="save-book" class="save"><i data-lucide="save"></i> Save</button>
+      <button id="cancel-book" class="cancel"><i data-lucide="x"></i> Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- === MEMBER MODAL === -->
+<div id="member-modal-bg" class="modal-bg hidden">
+  <div class="modal">
+    <h2><i data-lucide="user-plus"></i> Add Member</h2>
+
+    <input id="member-name" placeholder="Full Name" />
+    <input id="member-email" placeholder="Email" />
+    <input id="member-idnum" placeholder="ID Number" />
+    <input id="member-address" placeholder="Address" />
+
+    <label class="file-label">Photo (optional)</label>
+    <input id="member-photo" type="file" accept="image/*" />
+
+    <img id="member-photo-preview"
+         style="display:none;width:90px;height:90px;margin-top:8px;border-radius:12px;object-fit:cover;" />
+
+    <div class="modal-actions">
+      <button id="save-member" class="save"><i data-lucide="save"></i> Save</button>
+      <button id="cancel-member" class="cancel"><i data-lucide="x"></i> Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- === LOAN MODAL === -->
+<div id="loan-modal-bg" class="modal-bg hidden">
+  <div class="modal">
+    <h2><i data-lucide="file-plus"></i> Issue Loan</h2>
+
+    <select id="loan-member"><option value="">Select Member</option></select>
+    <select id="loan-book"><option value="">Select Book</option></select>
+
+    <input type="date" id="loan-issue-date" />
+    <input type="date" id="loan-due-date" />
+
+    <div class="modal-actions">
+      <button id="save-loan" class="save"><i data-lucide="check"></i> Issue</button>
+      <button id="cancel-loan" class="cancel"><i data-lucide="x"></i> Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- === RECEIPT MODAL === -->
+<div id="receipt-modal-bg" class="modal-bg hidden">
+  <div class="modal">
+    <h2><i data-lucide="file-text"></i> Loan Receipt</h2>
+
+    <div id="receipt-content" class="receipt-content"></div>
+
+    <div class="modal-actions">
+      <button id="print-receipt" class="save"><i data-lucide="printer"></i> Print</button>
+      <button id="close-receipt" class="cancel"><i data-lucide="x"></i> Close</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- === SUCCESS POPUP === -->
+<div id="success-popup" class="success-popup hidden">
+  <i data-lucide="check-circle"></i>
+  <span id="popup-text">Success!</span>
+</div>
+<!-- FOOTER -->
+<footer class="footer">
+  LMS • Built by kanak • <span id="foot-year"></span>
+</footer>
+
+<!-- MAIN SCRIPT (will hide loader + run LMS) -->
+<script src="script.js"></script>
+
+<!-- INLINE HELPERS (icons + dark mode + FAB toggle) -->
+<script>
+  // initialize icons
+  function initIcons() {
+    if (window.lucide) lucide.createIcons();
+  }
+  initIcons();
+
+  // set footer year
+  document.getElementById("foot-year").textContent = new Date().getFullYear();
+
+  // dark mode saved preference
+  if (localStorage.getItem("lms_dark_mode") === "1") {
+    document.body.classList.add("dark");
+  }
+
+  // dark mode toggle
+  const darkBtn = document.getElementById("dark-mode-btn");
+  darkBtn?.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem(
+      "lms_dark_mode",
+      document.body.classList.contains("dark") ? "1" : "0"
+    );
+  });
+
+  // FAB toggle
+  const fabMain = document.getElementById("fab-main");
+  const fabActions = document.getElementById("fab-actions");
+  fabMain?.addEventListener("click", () => {
+    fabActions.classList.toggle("hidden");
+  });
+
+  // Quick FAB actions
+  document.getElementById("fab-add-book")?.addEventListener("click", () =>
+    document.getElementById("add-book").click()
+  );
+  document.getElementById("fab-add-member")?.addEventListener("click", () =>
+    document.getElementById("add-member").click()
+  );
+  document.getElementById("fab-issue")?.addEventListener("click", () =>
+    document.getElementById("add-loan").click()
+  );
+
+  // hide loader after page fully loads
+  window.addEventListener("load", () => {
+    const overlay = document.getElementById("loading-overlay");
+    overlay.classList.add("hide");
+    setTimeout(() => overlay.remove(), 400);
+  });
+</script>
+
+</body>
+</html>
